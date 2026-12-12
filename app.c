@@ -327,6 +327,31 @@ static void param_set(int p, int v)
     say_param(p);
 }
 
+/* MIDI CC, dasselbe Schema in jeder swtdr34mz-FM-1-Firmware: die vier Regler jeder Seite, in der Reihenfolge der Seiten,
+ * ab CC 20 - GENs auf 20-23, VERBs auf 24-27 usw.; 0..127 über den ganzen Weg. PROGRAM CHANGE wählt den Algorithmus.
+ * Sie kommen im Audio-Interrupt an und werden in app_frame erledigt. */
+#define CC_FIRST 20
+#define CQ 32
+static volatile uint32_t cq[CQ], cq_w, cq_r;
+static void algo_set(int a);
+static void cc_queue(void)
+{
+    while (cq_r != cq_w) {
+        uint32_t q = cq[cq_r % CQ], n = q >> 16 & 0x7Fu, i;
+        cq_r++;
+        if ((q >> 8 & 0xF0u) == 0xC0u) {
+            if (n < FK_NALGO && n != set.algo)
+                algo_set((int)n);
+            continue;
+        }
+        i = n - CC_FIRST;
+        param_set(PAGE_K[i / 4][i % 4], (int)(q >> 24 & 0x7Fu));
+        if (i / 4 == ui.page)
+            ui.knob_at[i % 4] = plat_ms();
+        ui.redraw |= R_ALL;
+    }
+}
+
 static void knob_turn(int k, int32_t e)
 {
     int p = PAGE_K[ui.page][k], v = pget(p), step;
@@ -1456,7 +1481,10 @@ static void midi_in(void)                /* im Audio-Interrupt: Noten, Pitch Ben
             fk_bend(((float)(int)(d2 << 7 | d1) - 8192.0f) * (2.0f / 8192.0f));
         else if (ty == 0xB0u && (d1 == 123u || d1 == 120u))
             fk_all_off();
-        else if (ty == 0xB0u && d1 == 1u) {
+        else if ((ty == 0xB0u && d1 >= CC_FIRST && d1 < CC_FIRST + 4u * NPAGES) || ty == 0xC0u) {
+            if (cq_w - cq_r < CQ)        /* die Regler (CC 20 ...), PROGRAM CHANGE: für app_frame */
+                cq[cq_w++ % CQ] = pkt;
+        } else if (ty == 0xB0u && d1 == 1u) {
             uint8_t o[FK_NP];
             set.p[set.algo][P_MORPH] = (uint8_t)d2;
             all_params(o);
@@ -1519,6 +1547,7 @@ void app_frame(void)
         ui.redraw = R_ALL;
     }
     input();
+    cc_queue();                          /* MIDI CC / PROGRAM CHANGE */
     lights();
     ui.frame++;
     if (ann_on() && ann_where()) {
@@ -1610,6 +1639,10 @@ void app_frame(void)
 #ifdef PLAT_HOST
 int app_expect(const char *what, int *got)
 {
+    if (!strncmp(what, "kv", 2) && what[2] >= '0' && what[2] <= '5' && what[3] >= '0' && what[3] <= '3') {   /* kvPK: Seite P, Regler K */
+        *got = pget(PAGE_K[what[2] - '0'][what[3] - '0']);
+        return 1;
+    }
     if (!strncmp(what, "batt", 4) && what[4] >= '0' && what[4] <= '9') {   /* battN: den Akku vorgeben (Tests) */
         ui.batt_test = (uint8_t)(what[4] - '0');
         ui.redraw |= R_FOOT;
