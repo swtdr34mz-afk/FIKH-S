@@ -131,3 +131,19 @@ either is held the keys do not play; the stored ones light, the last one blinks.
 ## Load
 
 FIKH-S shows **ECO** when the CPU stays over 88 % for a second: SINE CLUSTER and PARTIALS then use fewer oscillators.
+
+## MIDI CC
+
+Every knob from MIDI CC (any channel), the same scheme in every swtdr34mz FM-1 firmware: each page's K1-K4, the
+pages in their order, from CC 20 up; 0..127 spread over the knob's range.
+
+| page | K1 | K2 | K3 | K4 |
+|---|---|---|---|---|
+| GEN | 20 | 21 | 22 | 23 |
+| VERB | 24 | 25 | 26 | 27 |
+| FIELD | 28 | 29 | 30 | 31 |
+| MOTION | 32 | 33 | 34 | 35 |
+| PROC | 36 | 37 | 38 | 39 |
+| VERB 2 | 40 | 41 | 42 | 43 |
+
+**PROGRAM CHANGE** 0..n picks the algorithm (1 = the second, and so on). CC 1 stays MORPH.

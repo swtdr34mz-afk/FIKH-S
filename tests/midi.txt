@@ -1,0 +1,21 @@
+# MIDI CC and PROGRAM CHANGE (the scheme of every swtdr34mz FM-1 firmware: CC 20-23 the first page's knobs, then 4 a page)
+#   build/host/fikhs_host tests/midi.txt build/host
+wait 3000
+expect algo 0
+midi C0 03 00
+wait 50
+expect algo 3
+midi C0 00 00
+wait 50
+expect algo 0
+# GEN's first knob (WARP) from CC 20
+midi B0 14 00
+wait 50
+expect kv00 0
+midi B0 14 7F
+wait 50
+expect kv00 127
+# MOTION (the fourth page): CC 33 its DRIFT
+midi B0 21 40
+wait 50
+expect kv31 64

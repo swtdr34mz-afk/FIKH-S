@@ -199,3 +199,19 @@ Modul (Plätze 5, 6, 8, 9).
 
 FIKH-S zeigt **ECO**, wenn die CPU länger als eine Sekunde über 88 % liegt. Dann rechnen SINE CLUSTER und PARTIALS mit
 weniger Oszillatoren.
+
+## MIDI CC
+
+Jeder Regler per MIDI CC (jeder Kanal), dasselbe Schema in jeder swtdr34mz-FM-1-Firmware: K1-K4 jeder Seite, die
+Seiten in ihrer Reihenfolge, ab CC 20; 0..127 über den ganzen Weg des Reglers.
+
+| Seite | K1 | K2 | K3 | K4 |
+|---|---|---|---|---|
+| GEN | 20 | 21 | 22 | 23 |
+| VERB | 24 | 25 | 26 | 27 |
+| FIELD | 28 | 29 | 30 | 31 |
+| MOTION | 32 | 33 | 34 | 35 |
+| PROC | 36 | 37 | 38 | 39 |
+| VERB 2 | 40 | 41 | 42 | 43 |
+
+**PROGRAM CHANGE** 0..n wählt den Algorithmus (1 = das zweite usw.). CC 1 bleibt MORPH.

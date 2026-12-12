@@ -120,3 +120,4 @@ The engraved serif faces come from `tools/gen_serif.py` (Liberation Serif Bold, 
 ## Licence
 
 MPL-2.0 (LICENSE). The serif font: SIL Open Font License 1.1 (fonts/LiberationSerif-OFL.txt).
+
